@@ -1,57 +1,62 @@
 from faq import faq
-import requests
-
-OLLAMA_URL = "http://localhost:11434/api/generate"
-
-
-def ask_ai(user_message):
-    try:
-        response = requests.post(
-            OLLAMA_URL,
-            json={
-                "model": "llama3",
-                "prompt": user_message,
-                "stream": False
-            }
-        )
-
-        return response.json()["response"]
-
-    except:
-        return "AI service is not available."
-
 
 def get_bot_response(user_message, chat_history):
-    msg = user_message.lower().strip()
+    try:
+        msg = user_message.lower().strip()
 
-    def get_last_name():
-        for chat in reversed(chat_history):
-            if chat.get("message") and "my name is" in chat["message"].lower():
-                return chat["message"].split("is")[-1].strip()
-        return None
+        # -----------------------------
+        # MEMORY FUNCTION
+        # -----------------------------
+        def get_last_name():
+            for chat in reversed(chat_history):
+                if (
+                    chat.get("message")
+                    and "my name is" in chat["message"].lower()
+                ):
+                    return chat["message"].split("is")[-1].strip()
+            return None
 
-    # -------------------------
-    # RULE SYSTEM (FAST LAYER)
-    # -------------------------
+        # -----------------------------
+        # NAME SET
+        # -----------------------------
+        if "my name is" in msg:
+            name = user_message.split("is")[-1].strip()
 
-    if "my name is" in msg:
-        name = user_message.split("is")[-1].strip()
-        return f"Nice to meet you {name}!"
+            if name:
+                return f"Nice to meet you {name}!"
 
-    if "what is my name" in msg or "who am i" in msg:
-        name = get_last_name()
-        return f"Your name is {name}" if name else "I don't know your name yet."
+            return "I didn't catch your name."
 
-    if any(g in msg for g in ["hi", "hello", "hey", "yo"]):
-        return "Hello 👋 I am SOVA Intelligence."
+        # -----------------------------
+        # NAME QUERY
+        # -----------------------------
+        if "what is my name" in msg or "who am i" in msg:
+            name = get_last_name()
 
-    if "what is sova" in msg or "about sova" in msg:
-        return "SOVA is an AI chatbot system designed to evolve from rules to intelligence."
+            if name:
+                return f"Your name is {name}"
 
-for question, answer in faq.items():
-    if question in msg:
-        return answer
-    # -------------------------
-    # AI FALLBACK (SMART LAYER)
-    # -------------------------
-    return ask_ai(user_message)
+            return "I don't know your name yet."
+
+        # -----------------------------
+        # GREETINGS
+        # -----------------------------
+        greetings = ["hi", "hello", "hey", "yo", "sup"]
+
+        if any(g in msg for g in greetings):
+            return "Hello 👋 I am SOVA Intelligence."
+
+        # -----------------------------
+        # FAQ SEARCH
+        # -----------------------------
+        for question, answer in faq.items():
+            if question in msg:
+                return answer
+
+        # -----------------------------
+        # DEFAULT RESPONSE
+        # -----------------------------
+        return "I am still learning. Could you rephrase that?"
+
+    except Exception as e:
+        return f"Error: {str(e)}"
