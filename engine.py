@@ -1,80 +1,65 @@
 from faq import faq
+from sentence_transformers import SentenceTransformer
+import numpy as np
+
+model = SentenceTransformer('all-MiniLM-L6-v2')
+
+# Pre-encode FAQ questions (done once at startup)
+faq_questions = list(faq.keys())
+faq_embeddings = model.encode(faq_questions)
+
+
+def get_best_faq_match(user_message):
+    user_embedding = model.encode([user_message])[0]
+
+    scores = np.dot(faq_embeddings, user_embedding)
+
+    best_index = np.argmax(scores)
+    best_score = scores[best_index]
+
+    # threshold prevents random matches
+    if best_score > 0.55:
+        return faq_questions[best_index]
+
+    return None
+
 
 def get_bot_response(user_message, chat_history):
     try:
         msg = user_message.lower().strip()
 
         # -------------------------
-        # MEMORY
+        # NAME HANDLING (KEEP SIMPLE)
         # -------------------------
-        def get_last_name():
-            for chat in reversed(chat_history):
-                if chat.get("message") and "my name is" in chat["message"].lower():
-                    return chat["message"].split("is")[-1].strip()
-            return None
-
-        # -------------------------
-        # INTENT SCORES (CORE IDEA)
-        # -------------------------
-        scores = {
-            "name_set": 0,
-            "name_get": 0,
-            "faq": 0,
-            "greeting": 0
-        }
-
-        # -------------------------
-        # SCORING LOGIC
-        # -------------------------
-
-        # Name set
         if "my name is" in msg:
-            scores["name_set"] += 3
-
-        # Name query
-        if "what is my name" in msg or "who am i" in msg:
-            scores["name_get"] += 3
-
-        # Greeting detection
-        greetings = ["hi", "hello", "hey", "yo", "sup"]
-        if any(g in msg for g in greetings):
-            scores["greeting"] += 2
-
-        # FAQ detection (partial match)
-        for question in faq.keys():
-            if question in msg:
-                scores["faq"] += 3
-
-        # -------------------------
-        # PICK BEST INTENT
-        # -------------------------
-        intent = max(scores, key=scores.get)
-
-        # If everything is 0 → fallback
-        if scores[intent] == 0:
-            return "I am still learning. Could you rephrase that?"
-
-        # -------------------------
-        # EXECUTE INTENT
-        # -------------------------
-
-        if intent == "name_set":
             name = user_message.split("is")[-1].strip()
             return f"Nice to meet you {name}!"
 
-        if intent == "name_get":
-            name = get_last_name()
-            return f"Your name is {name}" if name else "I don't know your name yet."
+        if "what is my name" in msg or "who am i" in msg:
+            for chat in reversed(chat_history):
+                if chat.get("message") and "my name is" in chat["message"].lower():
+                    return f"Your name is {chat['message'].split('is')[-1].strip()}"
+            return "I don't know your name yet."
 
-        if intent == "faq":
-            for question, answer in faq.items():
-                if question in msg:
-                    return answer
-
-        if intent == "greeting":
+        # -------------------------
+        # GREETING
+        # -------------------------
+        greetings = ["hi", "hello", "hey", "yo", "sup"]
+        if any(g in msg for g in greetings):
             return "Hello 👋 I am SOVA Intelligence."
 
-        return "I am still learning."
+        # -------------------------
+        # FUZZY FAQ MATCH (MAIN UPGRADE)
+        # -------------------------
+        best_match = get_best_faq_match(user_message)
 
-    except Exception:
-        return "Sorry, I ran into an error."
+        if best_match:
+            return faq[best_match]
+
+        # -------------------------
+        # FALLBACK
+        # -------------------------
+        return "I am still learning. Could you rephrase that?"
+
+    except Exception as e:
+        return f"Error: {str(e)}"
