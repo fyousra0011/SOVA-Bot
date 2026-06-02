@@ -1,9 +1,26 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request, jsonify
 
 app = Flask(__name__)
 
-@app.route('/')
+
+chat_history = []
+
+@app.route("/")
 def home():
     return render_template("index.html")
-if __name__ == '__main__':
+
+@app.route("/chat", methods=["POST"])
+def chat():
+    user_message = request.json["message"]
+
+    chat_history.append({"role": "user", "message": user_message})
+
+    bot_response = get_bot_response(user_message, chat_history)
+
+    chat_history.append({"role": "bot", "message": bot_response})
+
+    return jsonify({"reply": bot_response})
+
+
+if __name__ == "__main__":
     app.run(debug=True)

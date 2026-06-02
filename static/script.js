@@ -1,32 +1,41 @@
 function sendMessage() {
 
     let input = document.getElementById("user-input");
-
     let message = input.value;
 
-    if (message.trim() === "") {
-        return;
-    }
+    if (message.trim() === "") return;
 
     let chatBox = document.getElementById("chat-box");
 
-    let userMessage = document.createElement("div");
+    // USER MESSAGE UI
+    let userDiv = document.createElement("div");
+    userDiv.classList.add("user-message");
+    userDiv.innerText = message;
+    chatBox.appendChild(userDiv);
 
-    userMessage.classList.add("user-message");
-
-    userMessage.innerText = message;
-
-    chatBox.appendChild(userMessage);
-
-    let botMessage = document.createElement("div");
-
-    botMessage.classList.add("bot-message");
-
-    botMessage.innerText = "You said: " + message;
-
-    chatBox.appendChild(botMessage);
-
+    // CLEAR INPUT
     input.value = "";
 
-    chatBox.scrollTop = chatBox.scrollHeight;
+    // SEND TO BACKEND
+    fetch("/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            message: message
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        // BOT MESSAGE UI
+        let botDiv = document.createElement("div");
+        botDiv.classList.add("bot-message");
+        botDiv.innerText = data.reply;
+
+        chatBox.appendChild(botDiv);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    });
 }
