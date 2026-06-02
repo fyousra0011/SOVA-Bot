@@ -3,7 +3,7 @@ def get_bot_response(user_message, chat_history):
         msg = user_message.lower().strip()
 
         # -----------------------------
-        # SAFE MEMORY FUNCTION
+        # MEMORY FUNCTION
         # -----------------------------
         def get_last_name():
             for chat in reversed(chat_history):
@@ -12,53 +12,45 @@ def get_bot_response(user_message, chat_history):
             return None
 
         # -----------------------------
-        # FUZZY GREETING DETECTION
+        # PRIORITY 1: NAME SET (MOST IMPORTANT FIX)
         # -----------------------------
-        greeting_keywords = [
-            "hi", "hello", "hey", "yo", "sup", "good morning",
-            "good evening", "howdy"
-        ]
+        if "my name is" in msg:
+            name = user_message.split("is")[-1].strip()
 
-        if any(word in msg for word in greeting_keywords):
-            return "Hello 👋 I am SOVA Intelligence."
-
-        # -----------------------------
-        # NAME SET (MORE FLEXIBLE)
-        # -----------------------------
-        if "my name" in msg and "is" in msg:
-            name = msg.split("is")[-1].strip()
-            if len(name) > 0:
+            if name:
                 return f"Nice to meet you {name}!"
-            return "I didn't catch your name clearly."
+
+            return "I didn't catch your name."
 
         # -----------------------------
-        # NAME QUERY (FUZZY)
+        # PRIORITY 2: NAME QUERY
         # -----------------------------
-        name_questions = [
-            "what is my name",
-            "do you know my name",
-            "who am i",
-            "my name?"
-        ]
-
-        if any(q in msg for q in name_questions):
+        if "what is my name" in msg or "who am i" in msg:
             name = get_last_name()
+
             if name:
                 return f"Your name is {name}"
+
             return "I don't know your name yet."
 
         # -----------------------------
-        # SIMPLE FALLBACK INTELLIGENCE
+        # PRIORITY 3: GREETINGS
         # -----------------------------
-        fallback_responses = [
-            "Hmm, I am not fully sure yet.",
-            "Interesting... I am still learning.",
-            "I heard you, but I am not confident in a response yet.",
-            "SOVA is still improving. Can you rephrase?"
-        ]
+        greetings = ["hi", "hello", "hey", "yo", "sup"]
 
-        import random
-        return random.choice(fallback_responses)
+        if any(g in msg for g in greetings):
+            return "Hello 👋 I am SOVA Intelligence."
+
+        # -----------------------------
+        # PRIORITY 4: ABOUT SOVA
+        # -----------------------------
+        if "about sova" in msg or "what is sova" in msg:
+            return "SOVA is a beginner AI chatbot system built to learn and evolve."
+
+        # -----------------------------
+        # DEFAULT RESPONSE
+        # -----------------------------
+        return "I am still learning. You said: " + user_message
 
     except Exception:
-        return "Sorry, I ran into an internal issue."
+        return "Sorry, I ran into an error."
