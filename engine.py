@@ -1,56 +1,53 @@
-def get_bot_response(user_message, chat_history):
+import requests
+
+OLLAMA_URL = "http://localhost:11434/api/generate"
+
+
+def ask_ai(user_message):
     try:
-        msg = user_message.lower().strip()
+        response = requests.post(
+            OLLAMA_URL,
+            json={
+                "model": "llama3",
+                "prompt": user_message,
+                "stream": False
+            }
+        )
 
-        # -----------------------------
-        # MEMORY FUNCTION
-        # -----------------------------
-        def get_last_name():
-            for chat in reversed(chat_history):
-                if chat.get("message") and "my name is" in chat["message"].lower():
-                    return chat["message"].split("is")[-1].strip()
-            return None
+        return response.json()["response"]
 
-        # -----------------------------
-        # PRIORITY 1: NAME SET (MOST IMPORTANT FIX)
-        # -----------------------------
-        if "my name is" in msg:
-            name = user_message.split("is")[-1].strip()
+    except:
+        return "AI service is not available."
 
-            if name:
-                return f"Nice to meet you {name}!"
 
-            return "I didn't catch your name."
+def get_bot_response(user_message, chat_history):
+    msg = user_message.lower().strip()
 
-        # -----------------------------
-        # PRIORITY 2: NAME QUERY
-        # -----------------------------
-        if "what is my name" in msg or "who am i" in msg:
-            name = get_last_name()
+    def get_last_name():
+        for chat in reversed(chat_history):
+            if chat.get("message") and "my name is" in chat["message"].lower():
+                return chat["message"].split("is")[-1].strip()
+        return None
 
-            if name:
-                return f"Your name is {name}"
+    # -------------------------
+    # RULE SYSTEM (FAST LAYER)
+    # -------------------------
 
-            return "I don't know your name yet."
+    if "my name is" in msg:
+        name = user_message.split("is")[-1].strip()
+        return f"Nice to meet you {name}!"
 
-        # -----------------------------
-        # PRIORITY 3: GREETINGS
-        # -----------------------------
-        greetings = ["hi", "hello", "hey", "yo", "sup"]
+    if "what is my name" in msg or "who am i" in msg:
+        name = get_last_name()
+        return f"Your name is {name}" if name else "I don't know your name yet."
 
-        if any(g in msg for g in greetings):
-            return "Hello 👋 I am SOVA Intelligence."
+    if any(g in msg for g in ["hi", "hello", "hey", "yo"]):
+        return "Hello 👋 I am SOVA Intelligence."
 
-        # -----------------------------
-        # PRIORITY 4: ABOUT SOVA
-        # -----------------------------
-        if "about sova" in msg or "what is sova" in msg:
-            return "SOVA is a beginner AI chatbot system built to learn and evolve."
+    if "what is sova" in msg or "about sova" in msg:
+        return "SOVA is an AI chatbot system designed to evolve from rules to intelligence."
 
-        # -----------------------------
-        # DEFAULT RESPONSE
-        # -----------------------------
-        return "I am still learning. You said: " + user_message
-
-    except Exception:
-        return "Sorry, I ran into an error."
+    # -------------------------
+    # AI FALLBACK (SMART LAYER)
+    # -------------------------
+    return ask_ai(user_message)
