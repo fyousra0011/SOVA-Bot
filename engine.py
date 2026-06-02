@@ -1,3 +1,4 @@
+from faq import faq
 import requests
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
@@ -47,6 +48,9 @@ def get_bot_response(user_message, chat_history):
     if "what is sova" in msg or "about sova" in msg:
         return "SOVA is an AI chatbot system designed to evolve from rules to intelligence."
 
+for question, answer in faq.items():
+    if question in msg:
+        return answer
     # -------------------------
     # AI FALLBACK (SMART LAYER)
     # -------------------------
