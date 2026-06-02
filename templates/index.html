@@ -1,43 +1,74 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SOVA Intelligence</title>
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
+    <div class="page-shell">
+        <div class="hero-panel">
+            <div class="hero-copy">
+                <p class="eyebrow">Hello there!</p>
+                <h1>How can I <span>assist you</span> today?</h1>
+                <p class="hero-description">Ask the AI anything, explore insights, or start a command-driven session with SOVA.</p>
 
-    <div class="chat-container">
-
-        <h1>SOVA Intelligence</h1>
-        <p> Your AI Assistant for all things SOVA</p>
-
-        <div id="chat-box">
-
-            <div class="bot-message">
-                Hello! I am SOVA. How can I help you?
+                <div class="hero-actions">
+                    <button class="pill"><span>Reasoning</span></button>
+                    <button class="pill"><span>Deep Research</span></button>
+                </div>
             </div>
 
+            <div class="hero-card">
+                <div class="hero-card-top">
+                    <div class="hero-avatar"></div>
+                    <div class="hero-card-title">
+                        <p class="status">SOVA Intelligence</p>
+                        <h2>AI assistant ready</h2>
+                    </div>
+                </div>
+
+                <div class="hero-message">Initiate a query or send a command to the AI...</div>
+                <div class="hero-footer">Fast, clean, and responsive — built for modern conversations.</div>
+            </div>
         </div>
 
-        <div class="input-area">
+        <div class="chat-card">
+            <div class="chat-header">
+                <div>
+                    <p class="chat-title">Live conversation</p>
+                    <p class="chat-meta">Ask SOVA and receive instant answers.</p>
+                </div>
+                <div class="chat-status">Online</div>
+            </div>
 
-            <input type="text" id="user-input" placeholder="Type your message...">
+            <div id="chat-box" class="chat-box">
+                <div class="message bot">
+                    <div class="message-avatar">S</div>
+                    <div class="message-body">
+                        <p class="message-sender">SOVA</p>
+                        <p>Hello! I am SOVA. How can I help you today?</p>
+                    </div>
+                </div>
+            </div>
 
-            <button onclick="sendMessage()">
-                Send
-            </button>
-
+            <div class="chat-input-row">
+                <input type="text" id="user-input" placeholder="Type your message..." autocomplete="off" autofocus>
+                <button onclick="sendMessage()" id="send-button">Send</button>
+            </div>
         </div>
-
     </div>
 
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <div class="background-orb"></div>
+    <div class="background-ring"></div>
 
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 
 </html>

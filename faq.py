@@ -15,6 +15,7 @@ faq = {
 "what services do you offer": "SOVA offers AI solutions including machine learning, predictive analytics, automation, dashboards, and AI training programs.",
 
 "what can sova do": "SOVA provides AI consulting, automation systems, data analytics, training programs, and digital transformation solutions.",
+"what are your services": "SOVA's services include machine learning, predictive analytics, process automation, RPA, AI training, and more.",
 
 "how can sova help me": "SOVA helps by improving efficiency through AI automation, better decision-making, and skill development in AI.",
 
