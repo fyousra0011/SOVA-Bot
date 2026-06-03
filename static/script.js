@@ -1,5 +1,7 @@
 ﻿const userInput = document.getElementById('user-input');
 const chatBox = document.getElementById('chat-box');
+const sendButton = document.getElementById('send-button');
+let loadingMessageEl = null;
 
 userInput.addEventListener('keydown', event => {
     if (event.key === 'Enter') {
@@ -15,6 +17,8 @@ function sendMessage() {
     appendMessage('You', message, 'user');
     userInput.value = '';
     userInput.focus();
+    setLoadingState(true);
+    addLoadingMessage();
 
     fetch('/chat', {
         method: 'POST',
@@ -23,11 +27,56 @@ function sendMessage() {
     })
     .then(response => response.json())
     .then(data => {
+        removeLoadingMessage();
         appendMessage('SOVA', data.reply, 'bot');
     })
     .catch(() => {
+        removeLoadingMessage();
         appendMessage('SOVA', 'Sorry, I could not reach the server. Please try again.', 'bot');
+    })
+    .finally(() => {
+        setLoadingState(false);
     });
+}
+
+function setLoadingState(isLoading) {
+    userInput.disabled = isLoading;
+    sendButton.disabled = isLoading;
+    sendButton.textContent = isLoading ? 'Typing...' : 'Send';
+}
+
+function addLoadingMessage() {
+    if (loadingMessageEl) return;
+
+    loadingMessageEl = document.createElement('div');
+    loadingMessageEl.className = 'message bot loading';
+
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    avatar.textContent = 'S';
+
+    const body = document.createElement('div');
+    body.className = 'message-body';
+
+    const label = document.createElement('p');
+    label.className = 'message-sender';
+    label.textContent = 'SOVA';
+
+    const bubble = document.createElement('p');
+    bubble.innerHTML = '<span class="typing-dots"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></span> SOVA is typing...';
+
+    body.appendChild(label);
+    body.appendChild(bubble);
+    loadingMessageEl.appendChild(avatar);
+    loadingMessageEl.appendChild(body);
+    chatBox.appendChild(loadingMessageEl);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function removeLoadingMessage() {
+    if (!loadingMessageEl) return;
+    loadingMessageEl.remove();
+    loadingMessageEl = null;
 }
 
 if (window.THREE && document.getElementById('scene-canvas')) {
