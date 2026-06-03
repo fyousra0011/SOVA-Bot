@@ -15,7 +15,7 @@ faq_embeddings = embed_model.encode(faq_questions)
 # OLLAMA CONFIG
 # -------------------------
 OLLAMA_URL = "http://localhost:11434/api/generate"
-OLLAMA_MODEL = "llama3"
+OLLAMA_MODEL = "llama3:latest"
 
 
 # -------------------------
@@ -60,6 +60,8 @@ Answer clearly and professionally.
 
 User question: {user_message}
 """,
+                "max_tokens": 256,
+                "temperature": 0.7,
                 "stream": False
             }
         )

@@ -92,4 +92,5 @@ faq = {
 "how can ai help business": "AI helps businesses automate processes, improve decision-making, and gain insights from data.",
 
 "is ai safe": "AI is safe when designed responsibly with proper governance, ethics, and data protection measures.",
+"Thank you": "You're welcome! Is there anything else I can help you with?"
 }
